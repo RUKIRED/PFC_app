@@ -1,39 +1,39 @@
 package sample.common.dao.entity;
 
-import java.time.LocalDateTime;
+import java.time.LocalDate;
 import java.util.UUID;
 
 public class MealData {
-	private int mealId;
-	private UUID id;
-	private LocalDateTime date;
+	private int id;
+	private UUID userUuid;
+	private LocalDate date;
 	private int protein;
 	private int fat;
 	private int carbohydrate;
 	private int cal;
-	private String timeing;
+	private String timing;
 
-	public int getMealId() {
-		return mealId;
-	}
-
-	public void setMealId(int mealId) {
-		this.mealId = mealId;
-	}
-
-	public UUID getId() {
+	public int getId() {
 		return id;
 	}
 
-	public void setId(UUID id) {
+	public void setId(int id) {
 		this.id = id;
 	}
 
-	public LocalDateTime getDate() {
+	public UUID getUserUuid() {
+		return userUuid;
+	}
+
+	public void setUserUuid(UUID userUuid) {
+		this.userUuid = userUuid;
+	}
+
+	public LocalDate getDate() {
 		return date;
 	}
 
-	public void setDate(LocalDateTime date) {
+	public void setDate(LocalDate date) {
 		this.date = date;
 	}
 
@@ -69,12 +69,11 @@ public class MealData {
 		this.cal = cal;
 	}
 
-	public String getTimeing() {
-		return timeing;
+	public String getTiming() {
+		return timing;
 	}
 
-	public void setTimeing(String timeing) {
-		this.timeing = timeing;
+	public void setTiming(String timing) {
+		this.timing = timing;
 	}
-
 }

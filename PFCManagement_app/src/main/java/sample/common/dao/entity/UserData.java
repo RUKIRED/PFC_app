@@ -3,19 +3,21 @@ package sample.common.dao.entity;
 import java.util.UUID;
 
 public class UserData {
-	private UUID id;
+	private UUID userUuid;
 	private int proteinG;
 	private int fatG;
 	private int carbohydrateG;
 	private int calG;
 	private int height;
+	private Double targetWeight;
+	private Double targetFatPercentage;
 
-	public UUID getId() {
-		return id;
+	public UUID getUserUuid() {
+		return userUuid;
 	}
 
-	public void setId(UUID id) {
-		this.id = id;
+	public void setUserUuid(UUID userUuid) {
+		this.userUuid = userUuid;
 	}
 
 	public int getProteinG() {
@@ -58,4 +60,19 @@ public class UserData {
 		this.height = height;
 	}
 
+	public Double getTargetWeight() {
+		return targetWeight;
+	}
+
+	public void setTargetWeight(Double targetWeight) {
+		this.targetWeight = targetWeight;
+	}
+
+	public Double getTargetFatPercentage() {
+		return targetFatPercentage;
+	}
+
+	public void setTargetFatPercentage(Double targetFatPercentage) {
+		this.targetFatPercentage = targetFatPercentage;
+	}
 }

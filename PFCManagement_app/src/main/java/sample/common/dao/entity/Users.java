@@ -3,16 +3,17 @@ package sample.common.dao.entity;
 import java.util.UUID;
 
 public class Users {
-	private UUID id;
+	private UUID uuid;
 	private String userName;
 	private String password;
+	private Integer height;
 
-	public UUID getId() {
-		return id;
+	public UUID getUuid() {
+		return uuid;
 	}
 
-	public void setId(UUID id) {
-		this.id = id;
+	public void setUuid(UUID uuid) {
+		this.uuid = uuid;
 	}
 
 	public String getUserName() {
@@ -31,4 +32,11 @@ public class Users {
 		this.password = password;
 	}
 
+	public Integer getHeight() {
+		return height;
+	}
+
+	public void setHeight(Integer height) {
+		this.height = height;
+	}
 }

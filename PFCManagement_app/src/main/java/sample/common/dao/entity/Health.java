@@ -1,44 +1,43 @@
 package sample.common.dao.entity;
 
-import java.time.LocalDateTime;
+import java.time.LocalDate;
 import java.util.UUID;
 
 public class Health {
-	private UUID id;
-	private LocalDateTime date;
-	private float weight;
-	private float fatPercentage;
+	private UUID userUuid;
+	private LocalDate date;
+	private Double weight;
+	private Double fatPercentage;
 
-	public UUID getId() {
-		return id;
+	public UUID getUserUuid() {
+		return userUuid;
 	}
 
-	public void setId(UUID id) {
-		this.id = id;
+	public void setUserUuid(UUID userUuid) {
+		this.userUuid = userUuid;
 	}
 
-	public LocalDateTime getDateTime() {
+	public LocalDate getDate() {
 		return date;
 	}
 
-	public void setDateTime(LocalDateTime date) {
+	public void setDate(LocalDate date) {
 		this.date = date;
 	}
 
-	public float getWeight() {
+	public Double getWeight() {
 		return weight;
 	}
 
-	public void setWeight(float weight) {
+	public void setWeight(Double weight) {
 		this.weight = weight;
 	}
 
-	public float getFatPercentage() {
+	public Double getFatPercentage() {
 		return fatPercentage;
 	}
 
-	public void setFatPercentage(float fatPercentage) {
+	public void setFatPercentage(Double fatPercentage) {
 		this.fatPercentage = fatPercentage;
 	}
-
 }
