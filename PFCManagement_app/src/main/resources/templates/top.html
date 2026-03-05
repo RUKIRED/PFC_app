@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TOP | PFC管理</title>
+  <link rel="stylesheet" th:href="@{/style.css}" href="/style.css" />
+</head>
+<body>
+  <div class="container">
+    <nav class="topnav">
+      <a th:href="@{/top}">TOP</a>
+      <a th:href="@{/meal/new}">食事登録</a>
+      <a th:href="@{/health/new}">体重入力</a>
+      <a th:href="@{/health/graph}">体重グラフ</a>
+      <a th:href="@{/pfc/history}">PFC履歴</a>
+      <a th:href="@{/settings}">設定</a>
+      <a th:href="@{/training}">トレーニング</a>
+      <form th:action="@{/logout}" method="post" style="margin-left:auto;"><button type="submit">ログアウト</button></form>
+    </nav>
+
+    <h1>今日のダッシュボード</h1>
+    <p><small class="muted" th:text="${dashboard.date}"></small></p>
+
+    <div class="grid three">
+      <div class="card">
+        <h3>Protein</h3>
+        <div class="kpi" th:text="${dashboard.totals.protein()} + ' g'"></div>
+        <small class="muted" th:text="'目標差: ' + ${dashboard.proteinDiff} + ' g'"></small>
+      </div>
+      <div class="card">
+        <h3>Fat</h3>
+        <div class="kpi" th:text="${dashboard.totals.fat()} + ' g'"></div>
+        <small class="muted" th:text="'目標差: ' + ${dashboard.fatDiff} + ' g'"></small>
+      </div>
+      <div class="card">
+        <h3>Carbohydrate</h3>
+        <div class="kpi" th:text="${dashboard.totals.carbohydrate()} + ' g'"></div>
+        <small class="muted" th:text="'目標差: ' + ${dashboard.carbohydrateDiff} + ' g'"></small>
+      </div>
+    </div>
+
+    <div class="grid two" style="margin-top:14px;">
+      <div class="card">
+        <h3>Calories</h3>
+        <div class="kpi" th:text="${dashboard.totals.cal()} + ' kcal'"></div>
+        <small class="muted" th:text="'目標差: ' + ${dashboard.calDiff} + ' kcal'"></small>
+      </div>
+      <div class="card">
+        <h3>今朝の体重/体脂肪率</h3>
+        <p th:if="${dashboard.todayHealth != null}">
+          <span th:text="${dashboard.todayHealth.weight}"></span> kg /
+          <span th:text="${dashboard.todayHealth.fatPercentage}"></span> %
+        </p>
+        <p th:if="${dashboard.todayHealth == null}">未入力です。<a th:href="@{/health/new}">ここから登録</a></p>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px;">
+      <h3>Today PFC 3D（現在値 vs 目標値）</h3>
+      <div class="three-stage" id="topPfc3d"></div>
+      <div class="three-legend">
+        <span><i style="background:#c1121f"></i>Protein 現在</span>
+        <span><i style="background:#f4a6ad"></i>Protein 目標</span>
+        <span><i style="background:#1e40af"></i>Fat 現在</span>
+        <span><i style="background:#93c5fd"></i>Fat 目標</span>
+        <span><i style="background:#ca8a04"></i>Carbohydrate 現在</span>
+        <span><i style="background:#fde68a"></i>Carbohydrate 目標</span>
+      </div>
+    </div>
+  </div>
+  <nav class="mobile-nav">
+    <a th:href="@{/top}">TOP</a>
+    <a th:href="@{/meal/new}">食事</a>
+    <a th:href="@{/health/new}">体重</a>
+    <a th:href="@{/pfc/history}">PFC</a>
+    <a th:href="@{/training}">運動</a>
+  </nav>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r160/three.min.js"></script>
+  <script src="/three-graphs.js?v=20260305b"></script>
+  <script th:inline="javascript">
+    renderTopPfcGraph("topPfc3d",
+      /*[[${topActual}]]*/ {"protein":0,"fat":0,"carbohydrate":0},
+      /*[[${topGoal}]]*/ {"protein":0,"fat":0,"carbohydrate":0}
+    );
+  </script>
+</body>
+</html>

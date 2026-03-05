@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>体重・体脂肪率グラフ</title>
+  <link rel="stylesheet" th:href="@{/style.css}" href="/style.css" />
+</head>
+<body>
+  <div class="container">
+    <nav class="topnav"><a th:href="@{/top}">TOPへ戻る</a></nav>
+
+    <div class="card">
+      <h1>体重・体脂肪率グラフ</h1>
+      <p><small class="muted" th:text="${from} + ' 〜 ' + ${to}"></small></p>
+      <div class="three-stage" id="health3d"></div>
+      <div class="three-legend">
+        <span><i style="background:#2d6cdf"></i>Weight</span>
+        <span><i style="background:#d7263d"></i>Fat%</span>
+        <span><i style="background:#2d6cdf"></i>Target Weight</span>
+        <span><i style="background:#d7263d"></i>Target Fat%</span>
+      </div>
+      <div class="table-wrap" style="margin-top:10px;">
+        <table class="table">
+          <thead><tr><th>日付</th><th>体重(kg)</th><th>体脂肪率(%)</th></tr></thead>
+          <tbody>
+            <tr th:each="r : ${rows}">
+              <td th:text="${r.date}"></td>
+              <td th:text="${r.weight}"></td>
+              <td th:text="${r.fatPercentage}"></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <nav class="mobile-nav">
+    <a th:href="@{/top}">TOP</a>
+    <a th:href="@{/meal/new}">食事</a>
+    <a th:href="@{/health/new}">体重</a>
+    <a th:href="@{/pfc/history}">PFC</a>
+    <a th:href="@{/training}">運動</a>
+  </nav>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r160/three.min.js"></script>
+  <script src="/three-graphs.js"></script>
+  <script th:inline="javascript">
+    const rows = /*[[${chartRows}]]*/ [];
+    const targetWeight = /*[[${targetWeight}]]*/ null;
+    const targetFat = /*[[${targetFat}]]*/ null;
+    renderHealthGraph("health3d", rows, targetWeight, targetFat);
+  </script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ログイン | PFC管理</title>
+  <link rel="stylesheet" th:href="@{/style.css}" href="/style.css" />
+</head>
+<body>
+  <div class="container auth-shell">
+    <div class="card">
+      <h1>PFC管理アプリ</h1>
+      <p><small class="muted">ログインして記録を開始</small></p>
+      <div class="msg err" th:if="${error}" th:text="${error}"></div>
+      <form th:action="@{/login}" method="post" th:object="${form}" class="grid">
+        <div>
+          <label>ユーザー名</label>
+          <input th:field="*{userName}" required />
+        </div>
+        <div>
+          <label>パスワード</label>
+          <input type="password" th:field="*{password}" required />
+        </div>
+        <button type="submit">ログイン</button>
+      </form>
+      <p><a th:href="@{/signup}">新規登録はこちら</a></p>
+    </div>
+  </div>
+</body>
+</html>

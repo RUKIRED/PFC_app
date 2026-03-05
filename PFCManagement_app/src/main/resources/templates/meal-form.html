@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>今日の食事登録</title>
+  <link rel="stylesheet" th:href="@{/style.css}" href="/style.css" />
+</head>
+<body>
+  <div class="container">
+    <nav class="topnav"><a th:href="@{/top}">TOPへ戻る</a></nav>
+    <div class="card" style="max-width:700px;">
+      <h1>今日の実績登録（食事）</h1>
+      <div class="msg ok" th:if="${message}" th:text="${message}"></div>
+      <form th:action="@{/meal/new}" method="post" th:object="${form}" class="grid two">
+        <div><label>Protein(g)</label><input type="number" min="0" th:field="*{protein}" required /></div>
+        <div><label>Fat(g)</label><input type="number" min="0" th:field="*{fat}" required /></div>
+        <div><label>Carbohydrate(g)</label><input type="number" min="0" th:field="*{carbohydrate}" required /></div>
+        <div><label>Calories(kcal)</label><input type="number" min="0" th:field="*{cal}" required /></div>
+        <div>
+          <label>時間帯</label>
+          <select th:field="*{timing}">
+            <option value="朝">朝</option>
+            <option value="昼">昼</option>
+            <option value="夜">夜</option>
+            <option value="間食">間食</option>
+          </select>
+        </div>
+        <div><button type="submit">登録</button></div>
+      </form>
+    </div>
+  </div>
+  <nav class="mobile-nav">
+    <a th:href="@{/top}">TOP</a>
+    <a th:href="@{/meal/new}">食事</a>
+    <a th:href="@{/health/new}">体重</a>
+    <a th:href="@{/pfc/history}">PFC</a>
+    <a th:href="@{/training}">運動</a>
+  </nav>
+</body>
+</html>

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>トレーニング管理</title>
+  <link rel="stylesheet" th:href="@{/style.css}" href="/style.css" />
+</head>
+<body>
+  <div class="container">
+    <nav class="topnav">
+      <a th:href="@{/top}">TOPへ戻る</a>
+      <a th:href="@{/meal/new}">食事登録</a>
+      <a th:href="@{/health/new}">体重入力</a>
+      <a th:href="@{/pfc/history}">PFC履歴</a>
+      <a th:href="@{/settings}">設定</a>
+      <a th:href="@{/training/history}">履歴画面へ</a>
+    </nav>
+    <div class="msg ok" th:if="${message}" th:text="${message}"></div>
+
+    <div class="grid three">
+      <div class="card">
+        <h3>メニュー追加</h3>
+        <form th:action="@{/training/menu}" method="post" th:object="${menuForm}">
+          <label>種目名</label>
+          <input th:field="*{name}" required />
+          <button type="submit" style="margin-top:8px;">追加</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3>TODO追加</h3>
+        <form th:action="@{/training/todo}" method="post" class="grid">
+          <input type="date" name="date" th:value="${#temporals.format(today, 'yyyy-MM-dd')}" />
+          <select name="menuId">
+            <option th:each="m : ${menus}" th:value="${m.id}" th:text="${m.name}"></option>
+          </select>
+          <input type="number" min="1" name="plannedSets" placeholder="予定セット数" />
+          <input type="number" min="1" name="plannedReps" placeholder="予定回数" />
+          <button type="submit">TODO登録</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3>実績登録</h3>
+        <form th:action="@{/training/log}" method="post" class="grid">
+          <input type="date" name="date" th:value="${#temporals.format(today, 'yyyy-MM-dd')}" />
+          <select name="menuId">
+            <option th:each="m : ${menus}" th:value="${m.id}" th:text="${m.name}"></option>
+          </select>
+          <input type="number" min="1" name="sets" placeholder="セット" required />
+          <input type="number" min="1" name="reps" placeholder="回数" required />
+          <input type="number" min="0" name="weightKg" placeholder="重量kg(任意)" />
+          <input name="memo" placeholder="メモ" />
+          <button type="submit">履歴登録</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="grid two" style="margin-top:14px;">
+      <div class="card">
+        <h3>本日のTODO</h3>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>種目</th><th>予定</th><th>状態</th><th></th></tr></thead>
+            <tbody>
+              <tr th:each="t : ${todoRows}">
+                <td th:text="${t.menuName}"></td>
+                <td th:text="${t.plannedSets} + 'set x ' + ${t.plannedReps}"></td>
+                <td><span class="badge" th:classappend="${t.done} ? 'done'" th:text="${t.done} ? '完了' : '未完了'"></span></td>
+                <td>
+                  <form th:if="${!t.done}" th:action="@{/training/todo/done}" method="post">
+                    <input type="hidden" name="todoId" th:value="${t.id}" />
+                    <button type="submit">完了</button>
+                  </form>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>直近7日の履歴</h3>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>日付</th><th>種目</th><th>内容</th></tr></thead>
+            <tbody>
+              <tr th:each="r : ${logRows}">
+                <td th:text="${r.date}"></td>
+                <td th:text="${r.menuName}"></td>
+                <td th:text="${r.sets} + 'set x ' + ${r.reps} + '回' + (${r.weightKg} != null ? ' / ' + ${r.weightKg} + 'kg' : '')"></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  <nav class="mobile-nav">
+    <a th:href="@{/top}">TOP</a>
+    <a th:href="@{/meal/new}">食事</a>
+    <a th:href="@{/health/new}">体重</a>
+    <a th:href="@{/pfc/history}">PFC</a>
+    <a th:href="@{/training}">運動</a>
+  </nav>
+</body>
+</html>

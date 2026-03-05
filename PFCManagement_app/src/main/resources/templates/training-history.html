@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>トレーニング履歴</title>
+  <link rel="stylesheet" th:href="@{/style.css}" href="/style.css" />
+</head>
+<body>
+  <div class="container">
+    <nav class="topnav">
+      <a th:href="@{/top}">TOPへ戻る</a>
+      <a th:href="@{/meal/new}">食事登録</a>
+      <a th:href="@{/health/new}">体重入力</a>
+      <a th:href="@{/pfc/history}">PFC履歴</a>
+      <a th:href="@{/settings}">設定</a>
+      <a th:href="@{/training}">トレーニング画面へ</a>
+    </nav>
+    <div class="card">
+      <h1>トレーニング履歴</h1>
+      <form class="row wrap" method="get" th:action="@{/training/history}">
+        <div><label>From</label><input type="date" name="from" th:value="${from}" /></div>
+        <div><label>To</label><input type="date" name="to" th:value="${to}" /></div>
+        <div><button type="submit">検索</button></div>
+      </form>
+      <div class="table-wrap" style="margin-top:10px;">
+        <table class="table">
+          <thead><tr><th>日付</th><th>種目</th><th>セット</th><th>回数</th><th>重量</th><th>メモ</th></tr></thead>
+          <tbody>
+            <tr th:each="r : ${rows}">
+              <td th:text="${r.date}"></td>
+              <td th:text="${r.menuName}"></td>
+              <td th:text="${r.sets}"></td>
+              <td th:text="${r.reps}"></td>
+              <td th:text="${r.weightKg}"></td>
+              <td th:text="${r.memo}"></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <nav class="mobile-nav">
+    <a th:href="@{/top}">TOP</a>
+    <a th:href="@{/meal/new}">食事</a>
+    <a th:href="@{/health/new}">体重</a>
+    <a th:href="@{/pfc/history}">PFC</a>
+    <a th:href="@{/training}">運動</a>
+  </nav>
+</body>
+</html>

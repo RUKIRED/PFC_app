@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>体重・体脂肪率入力</title>
+  <link rel="stylesheet" th:href="@{/style.css}" href="/style.css" />
+</head>
+<body>
+  <div class="container">
+    <nav class="topnav"><a th:href="@{/top}">TOPへ戻る</a></nav>
+    <div class="card" style="max-width:700px;">
+      <h1>今日の体重・体脂肪率</h1>
+      <div class="msg ok" th:if="${message}" th:text="${message}"></div>
+      <form th:action="@{/health/new}" method="post" th:object="${form}" class="grid two">
+        <div><label>体重(kg)</label><input type="number" step="0.1" min="0" th:field="*{weight}" required /></div>
+        <div><label>体脂肪率(%)</label><input type="number" step="0.1" min="0" max="100" th:field="*{fatPercentage}" required /></div>
+        <div><button type="submit">保存</button></div>
+      </form>
+      <p th:if="${today != null}"><small class="muted">現在値: <span th:text="${today.weight}"></span>kg / <span th:text="${today.fatPercentage}"></span>%</small></p>
+    </div>
+  </div>
+  <nav class="mobile-nav">
+    <a th:href="@{/top}">TOP</a>
+    <a th:href="@{/meal/new}">食事</a>
+    <a th:href="@{/health/new}">体重</a>
+    <a th:href="@{/pfc/history}">PFC</a>
+    <a th:href="@{/training}">運動</a>
+  </nav>
+</body>
+</html>
