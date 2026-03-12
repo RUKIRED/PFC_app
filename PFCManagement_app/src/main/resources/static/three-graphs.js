@@ -137,6 +137,157 @@
     });
   }
 
+  function drawLineChart(host, rows, targetWeight, targetFat) {
+    host.innerHTML = '';
+    const cv = document.createElement('canvas');
+    cv.width = host.clientWidth || 900;
+    cv.height = host.clientHeight || 340;
+    host.appendChild(cv);
+    const ctx = cv.getContext('2d');
+
+    const weightValues = rows
+      .map(function (r) { return Number(r.weight); })
+      .filter(function (v) { return Number.isFinite(v); });
+    const fatValues = rows
+      .map(function (r) { return Number(r.fatPercentage); })
+      .filter(function (v) { return Number.isFinite(v); });
+
+    const allWeightValues = weightValues.concat(Number.isFinite(Number(targetWeight)) ? [Number(targetWeight)] : []);
+    const allFatValues = fatValues.concat(Number.isFinite(Number(targetFat)) ? [Number(targetFat)] : []);
+
+    const weightMin = allWeightValues.length ? Math.min.apply(null, allWeightValues) : 0;
+    const weightMax = allWeightValues.length ? Math.max.apply(null, allWeightValues) : 1;
+    const fatMin = allFatValues.length ? Math.min.apply(null, allFatValues) : 0;
+    const fatMax = allFatValues.length ? Math.max.apply(null, allFatValues) : 1;
+
+    const padL = 52;
+    const padR = 52;
+    const padT = 22;
+    const padB = 40;
+    const w = cv.width - padL - padR;
+    const h = cv.height - padT - padB;
+
+    function paddedRange(min, max) {
+      if (min === max) {
+        return { min: min - 1, max: max + 1 };
+      }
+      const pad = Math.max(1, (max - min) * 0.15);
+      return { min: Math.max(0, min - pad), max: max + pad };
+    }
+
+    const weightRange = paddedRange(weightMin, weightMax);
+    const fatRange = paddedRange(fatMin, fatMax);
+
+    function yFor(value, range) {
+      const ratio = (value - range.min) / Math.max(0.0001, range.max - range.min);
+      return padT + h - (ratio * h);
+    }
+
+    function xFor(index) {
+      if (rows.length === 1) {
+        return padL + w / 2;
+      }
+      return padL + (w * index) / (rows.length - 1);
+    }
+
+    function drawAxisTicks(range, x, align, color, suffix) {
+      ctx.fillStyle = color;
+      ctx.font = '11px "Noto Sans JP", sans-serif';
+      ctx.textAlign = align;
+      ctx.textBaseline = 'middle';
+      for (let i = 0; i <= 4; i++) {
+        const value = range.min + ((range.max - range.min) * (4 - i)) / 4;
+        const y = padT + (h * i) / 4;
+        ctx.fillText(value.toFixed(1) + suffix, x, y);
+      }
+    }
+
+    function drawSeries(values, range, color) {
+      const validPoints = values
+        .map(function (value, index) {
+          return Number.isFinite(value) ? { x: xFor(index), y: yFor(value, range) } : null;
+        })
+        .filter(Boolean);
+      if (validPoints.length === 0) {
+        return;
+      }
+
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      validPoints.forEach(function (point, index) {
+        if (index === 0) {
+          ctx.moveTo(point.x, point.y);
+        } else {
+          ctx.lineTo(point.x, point.y);
+        }
+      });
+      ctx.stroke();
+
+      ctx.fillStyle = color;
+      validPoints.forEach(function (point) {
+        ctx.beginPath();
+        ctx.arc(point.x, point.y, 4, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    }
+
+    function drawTargetLine(value, range, color) {
+      if (!Number.isFinite(Number(value))) {
+        return;
+      }
+      const y = yFor(Number(value), range);
+      ctx.save();
+      ctx.setLineDash([6, 4]);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(padL, y);
+      ctx.lineTo(cv.width - padR, y);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, cv.width, cv.height);
+
+    ctx.strokeStyle = '#d8e1ee';
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 4; i++) {
+      const y = padT + (h * i) / 4;
+      ctx.beginPath();
+      ctx.moveTo(padL, y);
+      ctx.lineTo(cv.width - padR, y);
+      ctx.stroke();
+    }
+
+    ctx.strokeStyle = '#b7c4d6';
+    ctx.beginPath();
+    ctx.moveTo(padL, padT);
+    ctx.lineTo(padL, cv.height - padB);
+    ctx.lineTo(cv.width - padR, cv.height - padB);
+    ctx.lineTo(cv.width - padR, padT);
+    ctx.stroke();
+
+    drawTargetLine(targetWeight, weightRange, '#2d6cdf');
+    drawTargetLine(targetFat, fatRange, '#d7263d');
+    drawSeries(rows.map(function (r) { return Number(r.weight); }), weightRange, '#2d6cdf');
+    drawSeries(rows.map(function (r) { return Number(r.fatPercentage); }), fatRange, '#d7263d');
+
+    drawAxisTicks(weightRange, padL - 8, 'right', '#2d6cdf', 'kg');
+    drawAxisTicks(fatRange, cv.width - padR + 8, 'left', '#d7263d', '%');
+
+    ctx.fillStyle = '#22364d';
+    ctx.font = '11px "Noto Sans JP", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    rows.forEach(function (row, index) {
+      const label = String(row.date || '').slice(5);
+      ctx.fillText(label, xFor(index), cv.height - padB + 8);
+    });
+  }
+
   function showEmpty(host, text) {
     host.innerHTML = '';
     const box = document.createElement('div');
@@ -367,74 +518,6 @@
       showEmpty(host, '体重・体脂肪率データを入力するとグラフが表示されます');
       return;
     }
-    if (!window.THREE) {
-      fallbackBar(host, rows.map(function (r) { return Number(r.weight) || 0; }), ['#2d6cdf']);
-      return;
-    }
-
-    const base = makeScene(host);
-    base.camera.position.set(8, 8, 11);
-    base.camera.lookAt(0, 2.0, 0);
-
-    const values = rows.flatMap(function (r) {
-      return [Number(r.weight) || 0, Number(r.fatPercentage) || 0];
-    });
-    const max = Math.max(1, ...values, Number(targetWeight) || 0, Number(targetFat) || 0);
-
-    const pointsW = [];
-    const pointsF = [];
-    rows.forEach(function (r, i) {
-      const x = i * 1.0 - ((rows.length - 1) * 0.5);
-      pointsW.push(new THREE.Vector3(x, normalize(r.weight, max, 6.5), -0.8));
-      pointsF.push(new THREE.Vector3(x, normalize(r.fatPercentage, max, 6.5), 0.8));
-    });
-
-    function addLine(points, color) {
-      const geo = new THREE.BufferGeometry().setFromPoints(points);
-      const mat = new THREE.LineBasicMaterial({ color, linewidth: 2 });
-      const line = new THREE.Line(geo, mat);
-      base.scene.add(line);
-      points.forEach(function (p) {
-        const dot = new THREE.Mesh(
-          new THREE.SphereGeometry(0.1, 14, 14),
-          new THREE.MeshStandardMaterial({ color })
-        );
-        dot.position.copy(p);
-        base.scene.add(dot);
-      });
-    }
-
-    addLine(pointsW, 0x2d6cdf);
-    addLine(pointsF, 0xd7263d);
-
-    const tw = normalize(targetWeight, max, 6.5);
-    const tf = normalize(targetFat, max, 6.5);
-
-    if (targetWeight != null) {
-      const g = new THREE.BufferGeometry().setFromPoints([
-        new THREE.Vector3(-8, tw, -1.2),
-        new THREE.Vector3(8, tw, -1.2)
-      ]);
-      const l = new THREE.Line(g, new THREE.LineDashedMaterial({ color: 0x2d6cdf, dashSize: 0.4, gapSize: 0.25 }));
-      l.computeLineDistances();
-      base.scene.add(l);
-    }
-
-    if (targetFat != null) {
-      const g = new THREE.BufferGeometry().setFromPoints([
-        new THREE.Vector3(-8, tf, 1.2),
-        new THREE.Vector3(8, tf, 1.2)
-      ]);
-      const l = new THREE.Line(g, new THREE.LineDashedMaterial({ color: 0xd7263d, dashSize: 0.4, gapSize: 0.25 }));
-      l.computeLineDistances();
-      base.scene.add(l);
-    }
-
-    let t = 0;
-    animate(base.renderer, base.scene, base.camera, function () {
-      t += 0.01;
-      base.camera.position.x = 8 + Math.cos(t * 0.5) * 0.5;
-      base.camera.lookAt(0, 2.0, 0);
-    });
+    drawLineChart(host, rows, targetWeight, targetFat);
   };
 })();

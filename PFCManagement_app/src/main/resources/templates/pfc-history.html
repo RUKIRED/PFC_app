@@ -12,6 +12,7 @@
       <a th:href="@{/top}">TOPへ戻る</a>
       <a th:href="@{/pfc/history(weekOffset=${weekOffset-1})}">前週</a>
       <a th:href="@{/pfc/history(weekOffset=${weekOffset+1})}">次週</a>
+      <a th:href="@{/pfc/history/export(weekOffset=${weekOffset})}">CSV出力</a>
     </nav>
 
     <div class="card">

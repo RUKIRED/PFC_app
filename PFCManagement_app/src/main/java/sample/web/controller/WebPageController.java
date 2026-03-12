@@ -2,12 +2,16 @@ package sample.web.controller;
 
 import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.nio.charset.StandardCharsets;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -214,6 +218,21 @@ public class WebPageController {
 		return "pfc-history";
 	}
 
+	@GetMapping("/pfc/history/export")
+	public ResponseEntity<byte[]> exportPfcHistoryCsv(HttpSession session,
+			@RequestParam(defaultValue = "0") int weekOffset) {
+		UUID userUuid = requireUserUuid(session);
+		LocalDate start = LocalDate.now().with(DayOfWeek.MONDAY).plusWeeks(weekOffset);
+		List<MealRepository.DailyTotals> rows = mealService.getWeekHistory(userUuid, weekOffset);
+		String filename = "pfc-history-" + start + ".csv";
+		byte[] csv = buildPfcHistoryCsv(rows).getBytes(StandardCharsets.UTF_8);
+
+		return ResponseEntity.ok()
+				.header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + filename + "\"")
+				.contentType(new MediaType("text", "csv", StandardCharsets.UTF_8))
+				.body(csv);
+	}
+
 	@GetMapping("/settings")
 	public String settingsPage(HttpSession session, Model model) {
 		UUID userUuid = requireUserUuid(session);
@@ -327,6 +346,24 @@ public class WebPageController {
 	@ModelAttribute("flash")
 	public Map<String, Object> flash(Model model) {
 		return Map.of();
+	}
+
+	private String buildPfcHistoryCsv(List<MealRepository.DailyTotals> rows) {
+		StringBuilder csv = new StringBuilder();
+		csv.append("date,protein,fat,carbohydrate,cal\n");
+		for (MealRepository.DailyTotals row : rows) {
+			csv.append(row.date())
+					.append(',')
+					.append(row.protein())
+					.append(',')
+					.append(row.fat())
+					.append(',')
+					.append(row.carbohydrate())
+					.append(',')
+					.append(row.cal())
+					.append('\n');
+		}
+		return csv.toString();
 	}
 
 	private UUID requireUserUuid(HttpSession session) {
